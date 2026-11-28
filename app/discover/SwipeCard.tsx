@@ -12,7 +12,9 @@ export interface SwipeCardHandle {
 
 const SWIPE_DISTANCE = 110; // px dragged before a release counts as a swipe
 const SWIPE_VELOCITY = 600; // or a fast flick
-const FLY_OUT = 520;
+const FLY_OUT = 560;
+
+const chipColors = ["bg-lilac", "bg-butter", "bg-mint", "bg-peach", "bg-sky"];
 
 export default function SwipeCard({
   profile,
@@ -24,18 +26,19 @@ export default function SwipeCard({
   ref?: Ref<SwipeCardHandle>;
 }) {
   const x = useMotionValue(0);
-  const rotate = useTransform(x, [-300, 0, 300], [-16, 0, 16]);
+  const rotate = useTransform(x, [-300, 0, 300], [-14, 0, 14]);
   const likeOpacity = useTransform(x, [20, SWIPE_DISTANCE], [0, 1]);
+  const likeScale = useTransform(x, [20, SWIPE_DISTANCE], [0.6, 1]);
   const passOpacity = useTransform(x, [-SWIPE_DISTANCE, -20], [1, 0]);
+  const passScale = useTransform(x, [-SWIPE_DISTANCE, -20], [1, 0.6]);
   const leaving = useRef(false);
 
   function flyOut(action: SwipeAction, velocity = 0) {
     if (leaving.current) return;
     leaving.current = true;
-    const target = action === "like" ? FLY_OUT : -FLY_OUT;
-    animate(x, target, {
+    animate(x, action === "like" ? FLY_OUT : -FLY_OUT, {
       type: "tween",
-      duration: 0.28,
+      duration: 0.3,
       ease: "easeOut",
       velocity,
     }).then(() => onSwiped(action));
@@ -52,54 +55,56 @@ export default function SwipeCard({
 
   return (
     <motion.article
-      className="absolute inset-0 cursor-grab touch-none overflow-hidden rounded-3xl bg-zinc-900 shadow-2xl shadow-black/60 active:cursor-grabbing"
+      className="absolute inset-0 flex cursor-grab touch-none flex-col overflow-hidden rounded-[28px] border-2 border-ink bg-white shadow-chunk-lg active:cursor-grabbing"
       style={{ x, rotate }}
       drag="x"
       dragMomentum={false}
       onDragEnd={handleDragEnd}
-      initial={{ scale: 0.95, opacity: 0 }}
-      animate={{ scale: 1, opacity: 1 }}
-      transition={{ duration: 0.2 }}
+      initial={{ scale: 0.94, y: 12 }}
+      animate={{ scale: 1, y: 0 }}
+      transition={{ type: "spring", stiffness: 300, damping: 24 }}
       aria-label={`${profile.name}, ${profile.age}`}
     >
-      <Photo src={profile.photo} name={profile.name} className="pointer-events-none h-full w-full" />
+      <div className="relative min-h-0 flex-1 border-b-2 border-ink bg-lilac">
+        <Photo src={profile.photo} name={profile.name} className="pointer-events-none h-full w-full" />
 
-      {/* Swipe feedback stamps */}
-      <motion.div
-        style={{ opacity: likeOpacity }}
-        className="pointer-events-none absolute left-5 top-6 -rotate-12 rounded-lg border-4 border-emerald-400 px-3 py-1 text-3xl font-extrabold tracking-wider text-emerald-400"
-      >
-        LIKE
-      </motion.div>
-      <motion.div
-        style={{ opacity: passOpacity }}
-        className="pointer-events-none absolute right-5 top-6 rotate-12 rounded-lg border-4 border-rose-500 px-3 py-1 text-3xl font-extrabold tracking-wider text-rose-500"
-      >
-        NOPE
-      </motion.div>
+        {/* Swipe feedback stickers */}
+        <motion.div
+          style={{ opacity: likeOpacity, scale: likeScale }}
+          className="pointer-events-none absolute left-4 top-5 -rotate-12 rounded-2xl border-2 border-ink bg-mint px-4 py-1.5 text-2xl font-black tracking-wide shadow-chunk"
+        >
+          LIKE 💚
+        </motion.div>
+        <motion.div
+          style={{ opacity: passOpacity, scale: passScale }}
+          className="pointer-events-none absolute right-4 top-5 rotate-12 rounded-2xl border-2 border-ink bg-white px-4 py-1.5 text-2xl font-black tracking-wide shadow-chunk"
+        >
+          NOPE ✕
+        </motion.div>
 
-      <ProfileInfo profile={profile} />
+        <span className="absolute bottom-3 left-3 rounded-full border-2 border-ink bg-white px-2.5 py-0.5 text-xs font-bold shadow-chunk-sm">
+          📍 {profile.city}
+        </span>
+      </div>
+
+      <div className="pointer-events-none px-5 pb-5 pt-4">
+        <h2 className="text-[26px] font-black leading-none tracking-tight">
+          {profile.name}
+          <span className="ml-2 font-bold text-zinc-400">{profile.age}</span>
+        </h2>
+        <p className="mt-1.5 text-sm font-semibold text-zinc-500">🎓 {profile.college}</p>
+        <p className="mt-2.5 text-[15px] leading-snug">{profile.bio}</p>
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {profile.interests.map((interest, i) => (
+            <li
+              key={interest}
+              className={`rounded-full border-2 border-ink px-2.5 py-0.5 text-xs font-bold ${chipColors[(i + profile.name.length) % chipColors.length]}`}
+            >
+              {interest}
+            </li>
+          ))}
+        </ul>
+      </div>
     </motion.article>
-  );
-}
-
-export function ProfileInfo({ profile }: { profile: PublicProfile }) {
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black via-black/80 to-transparent px-5 pb-5 pt-24">
-      <h2 className="text-2xl font-bold">
-        {profile.name} <span className="font-normal text-zinc-300">{profile.age}</span>
-      </h2>
-      <p className="mt-0.5 text-sm text-zinc-300">
-        🎓 {profile.college} · 📍 {profile.city}
-      </p>
-      <p className="mt-2 text-sm leading-snug text-zinc-100">{profile.bio}</p>
-      <ul className="mt-3 flex flex-wrap gap-1.5">
-        {profile.interests.map((i) => (
-          <li key={i} className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs backdrop-blur">
-            {i}
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

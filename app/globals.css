@@ -1,11 +1,25 @@
 @import "tailwindcss";
 
+@theme {
+  --color-ink: #16131f;
+  --color-coy: #ec4e84;
+  --color-coy-dark: #d63a70;
+  --color-lilac: #e7e1ff;
+  --color-butter: #fbe577;
+  --color-mint: #c9f2df;
+  --color-peach: #ffe1cc;
+  --color-sky: #d6ecff;
+  --shadow-chunk: 4px 4px 0 0 #16131f;
+  --shadow-chunk-lg: 6px 6px 0 0 #16131f;
+  --shadow-chunk-sm: 2px 2px 0 0 #16131f;
+}
+
 html,
 body {
   overscroll-behavior: none;
 }
 
 body {
-  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-family: ui-rounded, "SF Pro Rounded", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-tap-highlight-color: transparent;
 }
